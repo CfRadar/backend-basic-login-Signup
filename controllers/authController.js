@@ -127,10 +127,25 @@ async function changePassword(req, res) {
   }
 }
 
+async function deleteMe(req, res) {
+  try {
+    const user = await User.findByIdAndDelete(req.user.userId);
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.json({ message: "Account deleted" });
+  } catch (error) {
+    return res.status(500).json({ message: "Server error" });
+  }
+}
+
 module.exports = {
   signup: signup,
   login: login,
   getMe: getMe,
   changePassword: changePassword,
+  deleteMe: deleteMe,
 };
 

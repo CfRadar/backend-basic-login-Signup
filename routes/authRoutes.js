@@ -8,5 +8,6 @@ router.post("/signup", authController.signup);
 router.post("/login", authController.login);
 router.get("/me", authMiddleware, authController.getMe);
 router.post("/change-password", authMiddleware, authController.changePassword);
+router.delete("/me", authMiddleware, authController.deleteMe);
 
 module.exports = router;

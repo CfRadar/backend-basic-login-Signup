@@ -64,6 +64,7 @@
         <button type="submit">Change Password</button>
       </form>
       <button id="logoutBtn">Logout</button>
+      <button id="deleteAccountBtn">Delete Account</button>
     </div>
 
     <p id="message"></p>
@@ -80,7 +81,8 @@
       const loginForm = document.getElementById("loginForm");
       const logoutBtn = document.getElementById("logoutBtn");
       const changePasswordForm = document.getElementById("changePasswordForm");
-
+      const deleteAccountBtn = document.getElementById("deleteAccountBtn");
+      
       function showLoggedIn(username) {
         authSection.classList.add("hidden");
         dashboardSection.classList.remove("hidden");
@@ -223,12 +225,46 @@
         }
       });
 
-      logoutBtn.addEventListener("click", function () {
+           logoutBtn.addEventListener("click", function () {
         localStorage.removeItem("token");
         showLoggedOut();
         message.textContent = "Logged out.";
       });
 
+      deleteAccountBtn.addEventListener("click", async function () {
+        const confirmed = confirm(
+          "Are you sure you want to permanently delete your account? This cannot be undone."
+        );
+
+        if (!confirmed) {
+          return;
+        }
+
+        message.textContent = "";
+        const token = localStorage.getItem("token");
+
+        try {
+          const response = await fetch(API_URL + "/me", {
+            method: "DELETE",
+            headers: {
+              Authorization: "Bearer " + token,
+            },
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            message.textContent = data.message;
+            return;
+          }
+
+          localStorage.removeItem("token");
+          showLoggedOut();
+          message.textContent = data.message;
+        } catch (error) {
+          message.textContent = "Error: " + error.message;
+        }
+      });
       checkSavedLogin();
     </script>
   </body>

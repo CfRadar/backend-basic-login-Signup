@@ -47,6 +47,22 @@
 
     <div id="dashboardSection" class="hidden">
       <h2 id="welcomeText">Welcome</h2>
+            <h3>Change Password</h3>
+      <form id="changePasswordForm">
+        <input
+          type="password"
+          id="currentPassword"
+          placeholder="Current Password"
+          required
+        />
+        <input
+          type="password"
+          id="newPassword"
+          placeholder="New Password"
+          required
+        />
+        <button type="submit">Change Password</button>
+      </form>
       <button id="logoutBtn">Logout</button>
     </div>
 
@@ -63,6 +79,7 @@
       const signupForm = document.getElementById("signupForm");
       const loginForm = document.getElementById("loginForm");
       const logoutBtn = document.getElementById("logoutBtn");
+      const changePasswordForm = document.getElementById("changePasswordForm");
 
       function showLoggedIn(username) {
         authSection.classList.add("hidden");
@@ -167,6 +184,40 @@
           localStorage.setItem("token", data.token);
           showLoggedIn(data.user.username);
           message.textContent = "Logged in.";
+        } catch (error) {
+          message.textContent = "Error: " + error.message;
+        }
+      });
+            changePasswordForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        message.textContent = "";
+
+        const token = localStorage.getItem("token");
+        const currentPassword = document.getElementById("currentPassword").value;
+        const newPassword = document.getElementById("newPassword").value;
+
+        try {
+          const response = await fetch(API_URL + "/change-password", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({
+              currentPassword: currentPassword,
+              newPassword: newPassword,
+            }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            message.textContent = data.message;
+            return;
+          }
+
+          changePasswordForm.reset();
+          message.textContent = data.message;
         } catch (error) {
           message.textContent = "Error: " + error.message;
         }

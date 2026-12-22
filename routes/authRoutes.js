@@ -7,5 +7,6 @@ const router = express.Router();
 router.post("/signup", authController.signup);
 router.post("/login", authController.login);
 router.get("/me", authMiddleware, authController.getMe);
+router.delete("/me", authMiddleware, authController.deleteMe);
 
 module.exports = router;

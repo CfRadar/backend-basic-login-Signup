@@ -9,11 +9,6 @@ const router = express.Router();
 router.post("/signup", authLimiter, authController.signup);
 router.post("/login", authLimiter, authController.login);
 router.get("/me", authMiddleware, authController.getMe);
-router.get(
-  "/admin/users",
-  authMiddleware,
-  requireRole("admin"),
-  authController.getAllUsers
-);
+router.get("/admin/users", authMiddleware, requireRole("admin"), authController.getAllUsers);
 
 module.exports = router;

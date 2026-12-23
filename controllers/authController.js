@@ -51,7 +51,7 @@ async function signup(req, res) {
     });
 
     const token = jwt.sign(
-      { userId: user._id, username: user.username },
+      { userId: user._id, username: user.username, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: "1d" }
     );
@@ -105,7 +105,7 @@ async function login(req, res) {
     }
 
     const token = jwt.sign(
-      { userId: user._id, username: user.username },
+      { userId: user._id, username: user.username, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: "1d" }
     );
@@ -130,8 +130,18 @@ function getMe(req, res) {
   });
 }
 
+async function getAllUsers(req, res) {
+  try {
+    const users = await User.find().select("-password");
+    return res.json({ users: users });
+  } catch (error) {
+    return res.status(500).json({ message: "Server error" });
+  }
+}
+
 module.exports = {
   signup: signup,
   login: login,
   getMe: getMe,
+  getAllUsers: getAllUsers,
 };

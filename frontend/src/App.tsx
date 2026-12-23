@@ -73,6 +73,20 @@ export default function App() {
     }
   }
 
+  function handleClearSignup() {
+    setSignupUsername("");
+    setSignupPassword("");
+    setMessage("");
+  }
+
+  function handleClearLogin() {
+    setLoginUsername("");
+    setLoginPassword("");
+    setMessage("");
+  }
+
+
+ 
   function handleLogout() {
     localStorage.removeItem("token");
     setLoggedInUser(null);
@@ -110,6 +124,9 @@ export default function App() {
               required
             />
             <button type="submit">Signup</button>
+            <button type="button" onClick={handleClearSignup}>
+              Clear
+            </button>
           </form>
 
           <h2>Login</h2>
@@ -129,6 +146,9 @@ export default function App() {
               required
             />
             <button type="submit">Login</button>
+            <button type="button" onClick={handleClearLogin}>
+              Clear
+            </button>
           </form>
         </section>
       )}

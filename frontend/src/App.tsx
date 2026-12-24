@@ -4,11 +4,12 @@ import { fetchCurrentUser, loginUser, signupUser } from "./api/auth";
 export default function App() {
   const [loggedInUser, setLoggedInUser] = useState<string | null>(null);
   const [signupUsername, setSignupUsername] = useState("");
+  const [signupEmail, setSignupEmail] = useState("");
   const [signupPassword, setSignupPassword] = useState("");
   const [loginUsername, setLoginUsername] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [message, setMessage] = useState("");
-
+  const [isLoading, setIsLoading] = useState(false);
   useEffect(function () {
     async function checkSavedLogin() {
       const token = localStorage.getItem("token");
@@ -34,27 +35,37 @@ export default function App() {
   async function handleSignup(event: FormEvent) {
     event.preventDefault();
     setMessage("");
+    setIsLoading(true);
 
     try {
-      const result = await signupUser(signupUsername, signupPassword);
+      const result = await signupUser(
+        signupUsername,
+        signupEmail,
+        signupPassword
+      );
+
       if (!result.ok || !result.data.token || !result.data.user) {
-        setMessage(result.data.message || "Signup failed");
-        return;
+      setMessage(result.data.message || "Signup failed");
+      return;
       }
 
       localStorage.setItem("token", result.data.token);
       setLoggedInUser(result.data.user.username);
       setSignupUsername("");
+      setSignupEmail("");
       setSignupPassword("");
       setMessage("Account created and logged in.");
     } catch {
-      setMessage("Could not connect to server.");
+     setMessage("Could not connect to server.");
+    } finally {
+      setIsLoading(false);
     }
   }
 
   async function handleLogin(event: FormEvent) {
     event.preventDefault();
     setMessage("");
+    setIsLoading(true);
 
     try {
       const result = await loginUser(loginUsername, loginPassword);
@@ -70,15 +81,17 @@ export default function App() {
       setMessage("Logged in.");
     } catch {
       setMessage("Could not connect to server.");
+    }finally {
+      setIsLoading(false);
     }
   }
 
   function handleClearSignup() {
-    setSignupUsername("");
-    setSignupPassword("");
-    setMessage("");
+  setSignupUsername("");
+  setSignupEmail("");
+  setSignupPassword("");
+  setMessage("");
   }
-
   function handleClearLogin() {
     setLoginUsername("");
     setLoginPassword("");
@@ -117,13 +130,23 @@ export default function App() {
               required
             />
             <input
+              type="email"
+              placeholder="Email"
+              value={signupEmail}
+              onChange={(e) => setSignupEmail(e.target.value)}
+              required
+            />
+            <input
               type="password"
               placeholder="Password"
               value={signupPassword}
               onChange={(e) => setSignupPassword(e.target.value)}
               required
             />
-            <button type="submit">Signup</button>
+            <button type="submit" disabled={isLoading}>
+              {isLoading ? "Please wait..." : "Signup"}
+            </button>
+
             <button type="button" onClick={handleClearSignup}>
               Clear
             </button>
@@ -133,7 +156,7 @@ export default function App() {
           <form onSubmit={handleLogin}>
             <input
               type="text"
-              placeholder="Username"
+              placeholder="Username or email"
               value={loginUsername}
               onChange={(e) => setLoginUsername(e.target.value)}
               required
@@ -145,7 +168,10 @@ export default function App() {
               onChange={(e) => setLoginPassword(e.target.value)}
               required
             />
-            <button type="submit">Login</button>
+            <button type="submit" disabled={isLoading}>
+              {isLoading ? "Please wait..." : "Login"}
+            </button>
+
             <button type="button" onClick={handleClearLogin}>
               Clear
             </button>

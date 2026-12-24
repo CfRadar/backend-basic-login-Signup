@@ -6,38 +6,52 @@ async function signup(req, res) {
   try {
     const username = req.body.username;
     const password = req.body.password;
+    const email = req.body.email;
 
-    if (!username || !password) {
+    if (!username || !password || !email) {
       return res
         .status(400)
-        .json({ message: "Username and password are required" });
+        .json({ message: "Username,email and password are required" });
     }
-    if (typeof username !== "string" || typeof password !== "string") {
+    if (typeof username !== "string" || typeof password !== "string" || typeof email !== "string") {
       return res
         .status(400)
-        .json({ message: "Username and password must be text" });
+        .json({ message: "Username,emaill and password must be text" });
     }
 
     const trimusername = username.trim();
+    const trimEmail = email.trim().toLowerCase();
+
     if (!/^[^\s]{3,}$/.test(trimusername) || password.length < 6) {
       return res.status(400).json({
         message: "Invalid username or password.",
       });
     }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimEmail)) {
+      return res.status(400).json({
+        message: "Invalid email address.",
+      });
+    }
+
+    
     const existingUser = await User.findOne({ username: trimusername });
-    if (existingUser) {
-      return res.status(409).json({ message: "Username already exists" });
+    const existingEmail = await User.findOne({ email: trimEmail });
+    if (existingUser || existingEmail) {
+      return res.status(409).json({ message: "Username or Email already exists" });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    
     const user = await User.create({
       username: trimusername,
       password: hashedPassword,
+      email: trimEmail,
     });
 
     const token = jwt.sign(
-      { userId: user._id, username: user.username },
+      { userId: user._id, username: user.username, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: "1d" }
     );
@@ -47,6 +61,7 @@ async function signup(req, res) {
       user: {
         id: user._id,
         username: user.username,
+        email: user.email,
       },
       token: token,
     });
@@ -57,27 +72,40 @@ async function signup(req, res) {
 
 async function login(req, res) {
   try {
-    const username = req.body.username;
+    const loginInput = req.body.username || req.body.email;
     const password = req.body.password;
 
-    if (!username || !password) {
+    if (!loginInput || !password) {
       return res
         .status(400)
-        .json({ message: "Username and password are required" });
+        .json({ message: "Username/email and password are required" });
+    }
+    if (typeof loginInput !== "string" || typeof password !== "string") {
+      return res
+        .status(400)
+        .json({ message: "Username/email and password must be text" });
     }
 
-    const user = await User.findOne({ username: username });
+    const trimInput = loginInput.trim();
+
+    const user = await User.findOne({
+      $or: [{ username: trimInput }, { email: trimInput.toLowerCase() }],
+    });
     if (!user) {
-      return res.status(401).json({ message: "Invalid username or password" });
+      return res
+        .status(401)
+        .json({ message: "Invalid username/email or password" });
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      return res.status(401).json({ message: "Invalid username or password" });
+      return res
+        .status(401)
+        .json({ message: "Invalid username/email or password" });
     }
 
     const token = jwt.sign(
-      { userId: user._id, username: user.username },
+      { userId: user._id, username: user.username, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: "1d" }
     );
@@ -87,6 +115,7 @@ async function login(req, res) {
       user: {
         id: user._id,
         username: user.username,
+        email: user.email,
       },
       token: token,
     });
@@ -101,8 +130,18 @@ function getMe(req, res) {
   });
 }
 
+async function getAllUsers(req, res) {
+  try {
+    const users = await User.find().select("-password");
+    return res.json({ users: users });
+  } catch (error) {
+    return res.status(500).json({ message: "Server error" });
+  }
+}
+
 module.exports = {
   signup: signup,
   login: login,
   getMe: getMe,
+  getAllUsers: getAllUsers,
 };

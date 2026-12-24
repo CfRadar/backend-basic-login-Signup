@@ -5,12 +5,17 @@ export const API_URL =
 
 export async function signupUser(
   username: string,
+  email: string,
   password: string
 ): Promise<{ ok: boolean; data: AuthResponse }> {
   const response = await fetch(API_URL + "/signup", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username: username, password: password }),
+    body: JSON.stringify({
+      username: username,
+      email: email,
+      password: password,
+    }),
   });
 
   const data: AuthResponse = await response.json();

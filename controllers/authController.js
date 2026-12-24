@@ -70,27 +70,41 @@ async function signup(req, res) {
   }
 }
 
+function getMe(req, res) {
+  res.json({
+    user: req.user,
+  });
+}
+
 async function login(req, res) {
   try {
-    const loginInput = req.body.username || req.body.email;
+    const username = req.body.username;
+    const email = req.body.email;
     const password = req.body.password;
 
-    if (!loginInput || !password) {
-      return res
-        .status(400)
-        .json({ message: "Username/email and password are required" });
-    }
+    const loginInput = username ?? email;
+
     if (typeof loginInput !== "string" || typeof password !== "string") {
-      return res
-        .status(400)
-        .json({ message: "Username/email and password must be text" });
+      return res.status(400).json({
+        message: "Username/email and password must be text",
+      });
     }
 
-    const trimInput = loginInput.trim();
+    const trimmedInput = loginInput.trim();
+
+    if (!trimmedInput || !password) {
+      return res.status(400).json({
+        message: "Username/email and password are required",
+      });
+    }
 
     const user = await User.findOne({
-      $or: [{ username: trimInput }, { email: trimInput.toLowerCase() }],
+      $or: [
+        { username: trimmedInput },
+        { email: trimmedInput.toLowerCase() },
+      ],
     });
+
     if (!user) {
       return res
         .status(401)
@@ -98,6 +112,7 @@ async function login(req, res) {
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
+
     if (!isMatch) {
       return res
         .status(401)
@@ -122,12 +137,6 @@ async function login(req, res) {
   } catch (error) {
     return res.status(500).json({ message: "Server error" });
   }
-}
-
-function getMe(req, res) {
-  res.json({
-    user: req.user,
-  });
 }
 
 async function getAllUsers(req, res) {

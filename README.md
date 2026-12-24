@@ -11,7 +11,7 @@ A simple, beginner-friendly Node.js and Express backend with MongoDB, password h
 ├── config/
 │   └── db.js               # MongoDB connection
 ├── controllers/
-│   └── authController.js   # Signup, login, and /me handlers
+│   └── authController.js   # Signup, login, /me, and account deletion handlers
 ├── middleware/
 │   └── auth.js             # JWT verification middleware
 ├── models/
@@ -60,6 +60,7 @@ A simple, beginner-friendly Node.js and Express backend with MongoDB, password h
 | `POST` | `/signup` | No            | Create a new account (`username`, `password`) and return a JWT |
 | `POST` | `/login`  | No            | Log in with `username` and `password` and return a JWT |
 | `GET`  | `/me`     | Yes (Bearer)  | Verify the JWT and return the logged-in user |
+| `DELETE` | `/me` | Yes (Bearer) | Delete the currently logged-in user's account |
 | `GET`  | `/health` | No            | Check server status and MongoDB connection state |
 
 ## Contributing

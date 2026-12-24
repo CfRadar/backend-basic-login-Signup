@@ -124,9 +124,13 @@ async function login(req, res) {
   }
 }
 
-function getMe(req, res) {
+async function getMe(req, res) {
+  const userId = req.user._id;
+  const user = await User.findById(userId);
+  user.password = undefined;
+
   res.json({
-    user: req.user,
+    user: user
   });
 }
 

@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { fetchCurrentUser, loginUser, signupUser } from "./api/auth";
+import SnowToggle from "./SnowToggle";
 
 export default function App() {
   const [loggedInUser, setLoggedInUser] = useState<string | null>(null);
@@ -107,6 +108,8 @@ export default function App() {
   }
 
   return (
+    <>
+      <SnowToggle />
     <main className="container">
       <h1>WebOS</h1>
 
@@ -181,5 +184,6 @@ export default function App() {
 
       {message && <p className="message">{message}</p>}
     </main>
+    </>
   );
 }

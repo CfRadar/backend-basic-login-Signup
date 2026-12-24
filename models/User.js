@@ -28,6 +28,12 @@ const userSchema = new mongoose.Schema(
       enum: ["user", "admin"],
       default: "user",
     },
+    bio : {
+type: String,
+default: " ",
+trim: true,
+maxlength: 150,
+},
 
     preferences: {
       theme: {

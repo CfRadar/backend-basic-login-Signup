@@ -60,7 +60,7 @@ export default function SnowCanvas({ mode }: SnowCanvasProps) {
 
     const draw = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "rgba(130, 165, 200, 0.75)"; // cool blue-gray so it shows on #f5f6f8
+      ctx.fillStyle = "rgba(255, 255, 255, 0.8)"; // cool blue-gray so it shows on #f5f6f8
 
       for (const flake of flakes) {
         flake.y += flake.speedY;

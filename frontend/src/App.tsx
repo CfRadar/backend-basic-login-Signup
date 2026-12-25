@@ -11,6 +11,7 @@ export default function App() {
   const [loginPassword, setLoginPassword] = useState("");
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState<"login" | "signup">("login");
   useEffect(function () {
     async function checkSavedLogin() {
       const token = localStorage.getItem("token");
@@ -112,8 +113,8 @@ export default function App() {
       <SnowToggle />
     <main className="container">
       <h1>WebOS</h1>
-
       {loggedInUser ? (
+         // login view
         <section className="desktop-placeholder">
           <h2>Welcome, {loggedInUser}</h2>
           <p>Your WebOS desktop will live here.</p>
@@ -122,7 +123,31 @@ export default function App() {
           </button>
         </section>
       ) : (
+        // logout view
         <section>
+          <div className="auth-tabs" role="tablist" aria-label="Authentication">
+  <button
+    type="button"
+    role="tab"
+    aria-selected={activeTab === "login"}
+    className={`auth-tab${activeTab === "login" ? " active" : ""}`}
+    onClick={() => { setActiveTab("login"); setMessage(""); }}
+  >
+    Login
+  </button>
+  <button
+    type="button"
+    role="tab"
+    aria-selected={activeTab === "signup"}
+    className={`auth-tab${activeTab === "signup" ? " active" : ""}`}
+    onClick={() => { setActiveTab("signup"); setMessage(""); }}
+  >
+    Signup
+  </button>
+</div>
+
+          {activeTab === "signup" ? (
+          <>
           <h2>Signup</h2>
           <form onSubmit={handleSignup}>
             <input
@@ -154,6 +179,9 @@ export default function App() {
               Clear
             </button>
           </form>
+          </>
+          ) : (
+          <>
 
           <h2>Login</h2>
           <form onSubmit={handleLogin}>
@@ -179,6 +207,8 @@ export default function App() {
               Clear
             </button>
           </form>
+          </>
+          )}
         </section>
       )}
 

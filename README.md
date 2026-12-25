@@ -11,8 +11,11 @@ A beginner-friendly full-stack repository starting with authentication (Node.js,
 ├── config/
 │   └── db.js                 # MongoDB connection
 ├── controllers/
-│   ├── authController.js     # Signup, login, and /me handlers
+<<<<<<< HEAD
+├── controllers/
+│   ├── authController.js     # Signup, login, /me, and account deletion handlers
 │   └── healthController.js   # /health handler
+>>>>>>> upstream/main
 ├── middleware/
 │   ├── auth.js               # JWT verification middleware
 │   ├── errorsHandler.js      # Centralized error handler
@@ -75,6 +78,7 @@ Open `http://localhost:5173` in your browser.
 | `POST` | `/signup` | No            | Create a new account (`username`, `password`) and return a JWT |
 | `POST` | `/login`  | No            | Log in with `username` and `password` and return a JWT |
 | `GET`  | `/me`     | Yes (Bearer)  | Verify the JWT and return the logged-in user |
+| `DELETE` | `/me` | Yes (Bearer) | Delete the currently logged-in user's account |
 | `GET`  | `/health` | No            | Check server status and MongoDB connection state |
 
 ## Contributing

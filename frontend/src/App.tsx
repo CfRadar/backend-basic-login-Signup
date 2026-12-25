@@ -1,6 +1,14 @@
 import { FormEvent, useEffect, useState } from "react";
 import { fetchCurrentUser, loginUser, signupUser } from "./api/auth";
 
+function getGreeting(date : Date = new Date () ): string {
+  const hour = date.getHours();
+
+  if (hour >= 5 && hour <= 11)  {return "Good morning"; }
+  if (hour>= 12 && hour <= 16){return "Good afternoon"; }
+  return "Good evening"; 
+}
+
 export default function App() {
   const [loggedInUser, setLoggedInUser] = useState<string | null>(null);
   const [signupUsername, setSignupUsername] = useState("");
@@ -91,7 +99,7 @@ export default function App() {
 
       {loggedInUser ? (
         <section className="desktop-placeholder">
-          <h2>Welcome, {loggedInUser}</h2>
+          <h2>{getGreeting()}, {loggedInUser}</h2>
           <p>Your WebOS desktop will live here.</p>
           <button type="button" onClick={handleLogout}>
             Logout

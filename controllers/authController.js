@@ -1,3 +1,4 @@
+
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
@@ -11,12 +12,17 @@ async function signup(req, res) {
     if (!username || !password || !email) {
       return res
         .status(400)
-        .json({ message: "Username,email and password are required" });
+        .json({ message: "Username, email and password are required" });
     }
-    if (typeof username !== "string" || typeof password !== "string" || typeof email !== "string") {
+
+    if (
+      typeof username !== "string" ||
+      typeof password !== "string" ||
+      typeof email !== "string"
+    ) {
       return res
         .status(400)
-        .json({ message: "Username,emaill and password must be text" });
+        .json({ message: "Username, email and password must be text" });
     }
 
     const trimusername = username.trim();
@@ -34,16 +40,17 @@ async function signup(req, res) {
       });
     }
 
-    
     const existingUser = await User.findOne({ username: trimusername });
     const existingEmail = await User.findOne({ email: trimEmail });
+
     if (existingUser || existingEmail) {
-      return res.status(409).json({ message: "Username or Email already exists" });
+      return res.status(409).json({
+        message: "Username or Email already exists",
+      });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    
     const user = await User.create({
       username: trimusername,
       password: hashedPassword,
@@ -80,7 +87,11 @@ async function login(req, res) {
         .status(400)
         .json({ message: "Username/email and password are required" });
     }
-    if (typeof loginInput !== "string" || typeof password !== "string") {
+
+    if (
+      typeof loginInput !== "string" ||
+      typeof password !== "string"
+    ) {
       return res
         .status(400)
         .json({ message: "Username/email and password must be text" });
@@ -89,8 +100,12 @@ async function login(req, res) {
     const trimInput = loginInput.trim();
 
     const user = await User.findOne({
-      $or: [{ username: trimInput }, { email: trimInput.toLowerCase() }],
+      $or: [
+        { username: trimInput },
+        { email: trimInput.toLowerCase() },
+      ],
     });
+
     if (!user) {
       return res
         .status(401)
@@ -98,6 +113,7 @@ async function login(req, res) {
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
+
     if (!isMatch) {
       return res
         .status(401)
@@ -124,18 +140,47 @@ async function login(req, res) {
   }
 }
 
-function getMe(req, res) {
+async function getMe(req, res) {
+  const userId = req.user._id;
+  const user = await User.findById(userId);
+  user.password = undefined;
+
   res.json({
-    user: req.user,
+    user: user
   });
+}
+
+async function deleteMe(req, res) {
+  try {
+    const deletedUser = await User.findByIdAndDelete(req.user.userId);
+
+    if (!deletedUser) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    return res.json({
+      message: "Account deleted successfully",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Server error",
+    });
+  }
 }
 
 async function getAllUsers(req, res) {
   try {
     const users = await User.find().select("-password");
-    return res.json({ users: users });
+
+    return res.json({
+      users: users,
+    });
   } catch (error) {
-    return res.status(500).json({ message: "Server error" });
+    return res.status(500).json({
+      message: "Server error",
+    });
   }
 }
 
@@ -143,5 +188,6 @@ module.exports = {
   signup: signup,
   login: login,
   getMe: getMe,
+  deleteMe: deleteMe,
   getAllUsers: getAllUsers,
 };

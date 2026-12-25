@@ -1,6 +1,6 @@
-function errorHandler(err, res) {
+function errorHandler(err, req, res, next) {
     const statusCode = err.statusCode || err.status || 500;
-    const chahak =
+    const message =
     statusCode >= 500
       ? "Internal server error"
       : err.message || "Something went wrong";
@@ -8,7 +8,7 @@ function errorHandler(err, res) {
  
          res.status(statusCode).json({
     success: false,
-    message: chahak
+    message: message
   });
 }
  module.exports = errorHandler;

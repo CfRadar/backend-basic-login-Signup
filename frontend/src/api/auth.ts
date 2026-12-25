@@ -47,3 +47,16 @@ export async function fetchCurrentUser(
   const data: AuthResponse = await response.json();
   return { ok: response.ok, data: data };
 }
+export async function deleteAccount(
+  token: string
+): Promise<{ ok: boolean; data: { message: string } }> {
+  const response = await fetch(API_URL + "/me", {
+    method: "DELETE",
+    headers: {
+      Authorization: "Bearer " + token,
+    },
+  });
+
+  const data = await response.json();
+  return { ok: response.ok, data: data };
+}

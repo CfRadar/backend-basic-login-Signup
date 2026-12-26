@@ -1,7 +1,16 @@
 import useAuth from "./hooks/useAuth";
 import AuthSection from "./components/AuthSection";
 import SnowToggle from "./components/SnowToggle";
-
+const getGreeting = (): string => {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) {
+    return "Good morning";
+  }
+  if (hour >= 12 && hour < 17) {
+    return "Good afternoon";
+  }
+  return "Good evening";
+};
 export default function App() {
   const {
     loggedInUser,
@@ -34,7 +43,7 @@ export default function App() {
 
         {loggedInUser ? (
           <section className="desktop-placeholder">
-            <h2>Welcome, {loggedInUser}</h2>
+            <h2>{getGreeting()}, {loggedInUser}</h2>
             <p>Your WebOS desktop will live here.</p>
 
             <button type="button" onClick={handleLogout}>

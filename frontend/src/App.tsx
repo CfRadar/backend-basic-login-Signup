@@ -1,9 +1,8 @@
-import { useState } from "react";
 import useAuth from "./hooks/useAuth";
-import SnowToggle from "./SnowToggle";
+import AuthSection from "./components/AuthSection";
+import SnowToggle from "./components/SnowToggle";
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<"login" | "signup">("login");
   const {
     loggedInUser,
     signupUsername,
@@ -51,98 +50,23 @@ export default function App() {
             </button>
           </section>
         ) : (
-          <section>
-            <div className="auth-tabs" role="tablist" aria-label="Authentication">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "login"}
-                className={`auth-tab${activeTab === "login" ? " active" : ""}`}
-                onClick={() => setActiveTab("login")}
-              >
-                Login
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "signup"}
-                className={`auth-tab${activeTab === "signup" ? " active" : ""}`}
-                onClick={() => setActiveTab("signup")}
-              >
-                Signup
-              </button>
-            </div>
-
-            {activeTab === "signup" ? (
-              <>
-                <h2>Signup</h2>
-
-                <form onSubmit={handleSignup}>
-                  <input
-                    type="text"
-                    placeholder="Username"
-                    value={signupUsername}
-                    onChange={handleSignupUsernameChange}
-                    required
-                  />
-
-                  <input
-                    type="email"
-                    placeholder="Email"
-                    value={signupEmail}
-                    onChange={handleSignupEmailChange}
-                    required
-                  />
-
-                  <input
-                    type="password"
-                    placeholder="Password"
-                    value={signupPassword}
-                    onChange={handleSignupPasswordChange}
-                    required
-                  />
-
-                  <button type="submit" disabled={isLoading}>
-                    {isLoading ? "Please wait..." : "Signup"}
-                  </button>
-
-                  <button type="button" onClick={handleClearSignup}>
-                    Clear
-                  </button>
-                </form>
-              </>
-            ) : (
-              <>
-                <h2>Login</h2>
-
-                <form onSubmit={handleLogin}>
-                  <input
-                    type="text"
-                    placeholder="Username or email"
-                    value={loginUsername}
-                    onChange={handleLoginUsernameChange}
-                    required
-                  />
-
-                  <input
-                    type="password"
-                    placeholder="Password"
-                    value={loginPassword}
-                    onChange={handleLoginPasswordChange}
-                    required
-                  />
-
-                  <button type="submit" disabled={isLoading}>
-                    {isLoading ? "Please wait..." : "Login"}
-                  </button>
-
-                  <button type="button" onClick={handleClearLogin}>
-                    Clear
-                  </button>
-                </form>
-              </>
-            )}
-          </section>
+          <AuthSection
+            signupUsername={signupUsername}
+            signupEmail={signupEmail}
+            signupPassword={signupPassword}
+            loginUsername={loginUsername}
+            loginPassword={loginPassword}
+            isLoading={isLoading}
+            handleSignup={handleSignup}
+            handleLogin={handleLogin}
+            handleClearSignup={handleClearSignup}
+            handleClearLogin={handleClearLogin}
+            handleSignupUsernameChange={handleSignupUsernameChange}
+            handleSignupEmailChange={handleSignupEmailChange}
+            handleSignupPasswordChange={handleSignupPasswordChange}
+            handleLoginUsernameChange={handleLoginUsernameChange}
+            handleLoginPasswordChange={handleLoginPasswordChange}
+          />
         )}
 
         {message && <p className="message">{message}</p>}

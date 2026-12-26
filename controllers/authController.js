@@ -79,45 +79,45 @@ async function signup(req, res) {
 
 async function login(req, res) {
   try {
-    const loginInput = req.body.username || req.body.email;
+    const username = req.body.username;
+    const email = req.body.email;
     const password = req.body.password;
 
-    if (!loginInput || !password) {
-      return res
-        .status(400)
-        .json({ message: "Username/email and password are required" });
+    const loginInput = username ?? email;
+
+    if (typeof loginInput !== "string" || typeof password !== "string") {
+      return res.status(400).json({
+        message: "Username/email and password must be text",
+      });
     }
 
-    if (
-      typeof loginInput !== "string" ||
-      typeof password !== "string"
-    ) {
-      return res
-        .status(400)
-        .json({ message: "Username/email and password must be text" });
-    }
+    const trimmedInput = loginInput.trim();
 
-    const trimInput = loginInput.trim();
+    if (!trimmedInput || !password) {
+      return res.status(400).json({
+        message: "Username/email and password are required",
+      });
+    }
 
     const user = await User.findOne({
       $or: [
-        { username: trimInput },
-        { email: trimInput.toLowerCase() },
+        { username: trimmedInput },
+        { email: trimmedInput.toLowerCase() },
       ],
     });
 
     if (!user) {
-      return res
-        .status(401)
-        .json({ message: "Invalid username/email or password" });
+      return res.status(401).json({
+        message: "Invalid username/email or password",
+      });
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
-      return res
-        .status(401)
-        .json({ message: "Invalid username/email or password" });
+      return res.status(401).json({
+        message: "Invalid username/email or password",
+      });
     }
 
     const token = jwt.sign(

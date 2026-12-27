@@ -11,12 +11,14 @@ interface Snowflake {
   y: number;
   radius: number;
   speedY: number;
-  speedX: number;
+  driftX: number;
+  alpha: number;
+  phase: number;
 }
 
 const SNOW_CONFIG = {
-  gentle: { count: 45, minSpeedY: 0.6, maxSpeedY: 1.4, wind: 0.35 },
-  blizzard: { count: 140, minSpeedY: 2.2, maxSpeedY: 4.5, wind: 2.2 },
+  gentle: { count: 100, minSpeedY: 0.6, maxSpeedY: 1.4, wind: 0.35 },
+  blizzard: { count: 200, minSpeedY: 2.2, maxSpeedY: 4.5, wind: 2.2 },
 };
 
 export default function SnowCanvas({ mode }: SnowCanvasProps) {
@@ -53,18 +55,19 @@ export default function SnowCanvas({ mode }: SnowCanvasProps) {
       speedY:
         Math.random() * (config.maxSpeedY - config.minSpeedY) +
         config.minSpeedY,
-      speedX: Math.random() * config.wind + config.wind * 0.4,
+      driftX: Math.random() * config.wind + config.wind * 0.4,
+        alpha: Math.random() * 0.65 + 0.3,
+        phase: Math.random() * Math.PI * 2,
     }));
 
     let animationId = 0;
 
     const draw = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.8)"; // cool blue-gray so it shows on #f5f6f8
-
       for (const flake of flakes) {
         flake.y += flake.speedY;
-        flake.x += flake.speedX;
+        flake.phase += 0.02;
+        flake.x += flake.driftX + Math.sin(flake.phase) * 0.6;
 
         if (flake.y > canvas.height) {
           flake.y = -flake.radius;
@@ -73,9 +76,13 @@ export default function SnowCanvas({ mode }: SnowCanvasProps) {
         if (flake.x > canvas.width) {
           flake.x = -flake.radius;
         }
+        if (flake.x < -flake.radius) {
+          flake.x = canvas.width + flake.radius;
+        }
 
         ctx.beginPath();
         ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${flake.alpha})`;
         ctx.fill();
       }
 

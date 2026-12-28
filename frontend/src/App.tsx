@@ -2,6 +2,7 @@ import useAuth from "./hooks/useAuth";
 import AuthSection from "./components/AuthSection";
 import SnowToggle from "./components/SnowToggle";
 import Footer from "./components/Footer";
+import LiveClock from "./components/LiveClock";
 
 export default function App() {
   const {
@@ -31,6 +32,7 @@ export default function App() {
       <SnowToggle />
 
       <main className="container">
+        <LiveClock />
         <h1>WebOS</h1>
 
         {loggedInUser ? (

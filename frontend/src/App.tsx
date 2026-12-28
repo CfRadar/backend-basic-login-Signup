@@ -1,6 +1,7 @@
 import useAuth from "./hooks/useAuth";
 import AuthSection from "./components/AuthSection";
 import SnowToggle from "./components/SnowToggle";
+import Footer from "./components/Footer";
 
 export default function App() {
   const {
@@ -71,6 +72,7 @@ export default function App() {
 
         {message && <p className="message">{message}</p>}
       </main>
+      <Footer />
     </>
   );
 }

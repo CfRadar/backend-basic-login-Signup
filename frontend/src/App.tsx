@@ -3,6 +3,7 @@ import AuthSection from "./components/AuthSection";
 import SnowToggle from "./components/SnowToggle";
 import Footer from "./components/Footer";
 import LiveClock from "./components/LiveClock";
+import {getGreeting} from "./utils/greeting";
 
 export default function App() {
   const {

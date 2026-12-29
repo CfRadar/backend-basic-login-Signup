@@ -170,6 +170,35 @@ async function deleteMe(req, res) {
   }
 }
 
+async function updateBio(req, res) {
+  try {
+    const bio = req.body.bio;
+
+    if (typeof bio !== "string" || bio.length > 150) {
+      return res.status(400).json({
+        message: "bio must be text with 150 characters or fewer",
+      });
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.user.userId,
+      { bio: bio },
+      { new: true }
+    ).select("-password");
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.json({
+      username: user.username,
+      bio: user.bio,
+    });
+  } catch (error) {
+    return res.status(500).json({ message: "Server error" });
+  }
+}
+
 async function getAllUsers(req, res) {
   try {
     const users = await User.find().select("-password");
@@ -188,6 +217,7 @@ module.exports = {
   signup: signup,
   login: login,
   getMe: getMe,
+  updateBio: updateBio,
   deleteMe: deleteMe,
   getAllUsers: getAllUsers,
 };

@@ -3,6 +3,7 @@ import AuthSection from "./components/AuthSection";
 import SnowToggle from "./components/SnowToggle";
 import Footer from "./components/Footer";
 import LiveClock from "./components/LiveClock";
+import {getGreeting} from "./utils/greeting";
 
 export default function App() {
   const {
@@ -37,7 +38,7 @@ export default function App() {
 
         {loggedInUser ? (
           <section className="desktop-placeholder">
-            <h2>Welcome, {loggedInUser}</h2>
+            <h2>{getGreeting()}, {loggedInUser}</h2>
             <p>Your WebOS desktop will live here.</p>
 
             <button type="button" onClick={handleLogout}>

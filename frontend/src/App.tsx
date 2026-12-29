@@ -1,16 +1,9 @@
 import useAuth from "./hooks/useAuth";
 import AuthSection from "./components/AuthSection";
 import SnowToggle from "./components/SnowToggle";
-const getGreeting = (): string => {
-  const hour = new Date().getHours();
-  if (hour >= 5 && hour < 12) {
-    return "Good morning";
-  }
-  if (hour >= 12 && hour < 17) {
-    return "Good afternoon";
-  }
-  return "Good evening";
-};
+import Footer from "./components/Footer";
+import LiveClock from "./components/LiveClock";
+
 export default function App() {
   const {
     loggedInUser,
@@ -39,6 +32,7 @@ export default function App() {
       <SnowToggle />
 
       <main className="container">
+        <LiveClock />
         <h1>WebOS</h1>
 
         {loggedInUser ? (
@@ -80,6 +74,7 @@ export default function App() {
 
         {message && <p className="message">{message}</p>}
       </main>
+      <Footer />
     </>
   );
 }

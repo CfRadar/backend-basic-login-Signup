@@ -4,6 +4,7 @@ import SnowToggle from "./components/SnowToggle";
 import Footer from "./components/Footer";
 import LiveClock from "./components/LiveClock";
 import {getGreeting} from "./utils/greeting";
+import ThemeToggle from "./components/ThemeToggle";
 
 export default function App() {
   const {
@@ -31,8 +32,10 @@ export default function App() {
   return (
     <>
       <SnowToggle />
+      
+       <ThemeToggle />
 
-      <main className="container">
+       <main className="container">
         <LiveClock />
         <h1>WebOS</h1>
 

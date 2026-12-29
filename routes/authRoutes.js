@@ -12,6 +12,8 @@ router.post("/login", authLimiter, authController.login);
 
 router.get("/me", authMiddleware, authController.getMe);
 
+router.patch("/me/bio", authMiddleware, authController.updateBio);
+
 router.delete("/me", authMiddleware, authController.deleteMe);
 
 router.get(

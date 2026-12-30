@@ -5,6 +5,7 @@ import Footer from "./components/Footer";
 import LiveClock from "./components/LiveClock";
 import {getGreeting} from "./utils/greeting";
 import ThemeToggle from "./components/ThemeToggle";
+import Taskbar from "./components/Taskbar";
 
 export default function App() {
   const {
@@ -78,6 +79,7 @@ export default function App() {
 
         {message && <p className="message">{message}</p>}
       </main>
+      {loggedInUser && <Taskbar username={loggedInUser} onLogout={handleLogout} />}
       <Footer />
     </>
   );

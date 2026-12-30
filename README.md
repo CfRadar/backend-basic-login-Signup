@@ -86,8 +86,9 @@ Open `http://localhost:5173` in your browser.
 This project is **open to contributors**! Whether you are a beginner making your first open-source contribution or an experienced developer helping build a WebOS, you are welcome here.
 
 1. Fork the repository.
-2. Create a new branch (`git checkout -b feature/your-feature`).
-3. Keep the code clean and easy to read.
-4. Commit your changes (`git commit -m "Add your change"`).
-5. Push to your branch (`git push origin feature/your-feature`).
-6. Open a Pull Request.
+2. Analyse the repsitory.
+3. Create a new branch (`git checkout -b feature/your-feature`).
+4. Keep the code clean and easy to read.
+5. Commit your changes (`git commit -m "Add your change"`).
+6. Push to your branch (`git push origin feature/your-feature`).
+7. Open a Pull Request.
